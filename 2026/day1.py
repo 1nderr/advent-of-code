@@ -2,6 +2,11 @@ from collections import Counter
 from functools import reduce
 from operator import mul
 
+
+def multiply_list(l):
+    return reduce(mul, l)
+
+
 ids = [
     57,
     57,
@@ -25,10 +30,6 @@ ids = [
     43,
     76,
 ]
-
-
-def multiply_list(l):
-    return reduce(mul, l)
 
 
 counter = Counter(ids)

@@ -1,7 +1,5 @@
 from collections import Counter
 
-instructions = "rybryb"
-
 
 # Part 1
 def calculate_distance(instructions):
@@ -33,6 +31,7 @@ def rearrange_for_longest_distance(instructions):
     )
 
 
+instructions = "rybryb"
 instructions = rearrange_for_longest_distance(instructions)
 dist = calculate_distance(instructions)
 print(dist)
