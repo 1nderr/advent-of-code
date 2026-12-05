@@ -1,3 +1,6 @@
+import sys
+
+
 def plain(a):
     return lambda dv: int(f"{dv}{a}") if dv != 0 else a
 
@@ -22,13 +25,23 @@ def bksp():
     return lambda dv: dv // 10
 
 
-def bfs(dv, level, nums, buttons):
+def bfs1(dv, level, nums, buttons):
     if level > 3:
         return
     nums.add(dv)
     for button in buttons:
-        bfs(button(dv), level + 1, nums, buttons)
+        bfs1(button(dv), level + 1, nums, buttons)
 
+
+def bfs2(dv, level, nums, buttons):
+    if len(str(dv)) > 4 or dv in nums:
+        return
+    nums.add(dv)
+    for button in buttons:
+        bfs2(button(dv), level + 1, nums, buttons)
+
+
+sys.setrecursionlimit(5000)
 
 buttons_raw = "[1->9] [*7] [oct] [0->9] [3] [bksp] [*9] [/2] [6]"
 buttons = []
@@ -48,6 +61,11 @@ for b in buttons_raw.split():
     else:
         buttons.append(plain(int(b)))
 
+
 nums = set()
-bfs(0, 0, nums, buttons)
-print(sum(nums))
+bfs1(0, 0, nums, buttons)
+print("Part 1:", sum(nums))
+
+nums = set()
+bfs2(0, 0, nums, buttons)
+print("Part 2:", sum(nums))
