@@ -1,5 +1,5 @@
 # Part 1 - no diagonals
-def count_squares(grid):
+def count_squares_1(grid):
     total = 0
     n = len(grid)
 
@@ -66,5 +66,5 @@ grid_raw = """
 #####
 """
 grid = grid_raw.strip().split("\n")
-print("Part 1:", count_squares(grid))
+print("Part 1:", count_squares_1(grid))
 print("Part 2:", count_squares_2(grid))

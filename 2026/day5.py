@@ -25,6 +25,7 @@ def bksp():
     return lambda dv: dv // 10
 
 
+# Part 1
 def bfs1(dv, level, nums, buttons):
     if level > 3:
         return
@@ -33,6 +34,7 @@ def bfs1(dv, level, nums, buttons):
         bfs1(button(dv), level + 1, nums, buttons)
 
 
+# Part 2
 def bfs2(dv, level, nums, buttons):
     if len(str(dv)) > 4 or dv in nums:
         return
