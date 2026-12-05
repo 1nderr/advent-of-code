@@ -1,33 +1,31 @@
-def match_cols(a, b):
-    b = b + ["?"] * (len(a) - len(b))
-    c = a
-
+def overlay(a, b):
     for i in range(len(a)):
+        if i == len(b):
+            break
         if a[i] == "?":
-            c[i] = b[i]
-        if a[i] != "?" and b[i] != "?" and a[i] != b[i]:
-            return ""
+            a[i] = b[i]
+        elif b[i] != "?" and a[i] != b[i]:
+            return []
 
-    return c
+    return a
 
 
 def get_minimum_intructions(barcodes):
     total = 0
     for barcode in barcodes:
-        for i in range(1, len(barcode) + 1):
-            minimal_instructions = list(barcode[:i])
-            j = i
+        for length in range(1, len(barcode) + 1):
+            instructions = list(barcode[:length])
+            start = length
 
-            while j < len(barcode):
-                sub = list(barcode[j : j + i])
-                j = j + i
-                minimal_instructions = match_cols(minimal_instructions, sub)
-                if minimal_instructions == "":
-                    break
+            while start < len(barcode):
+                chunk = list(barcode[start : start + length])
+                start += length
+                instructions = overlay(instructions, chunk)
 
-            if minimal_instructions != "":
-                total += len(minimal_instructions)
+            if len(instructions) > 0:
+                total += len(instructions)
                 break
+
     return total
 
 
@@ -42,7 +40,7 @@ o??v???y
 barcodes = barcodes_raw.strip().split("\n")
 
 # Part 1
-print(get_minimum_intructions(barcodes))
+print("Part 1:", get_minimum_intructions(barcodes))
 
 # Part 2
-print(get_minimum_intructions(["".join(barcodes)]))
+print("Part 2:", get_minimum_intructions(["".join(barcodes)]))
