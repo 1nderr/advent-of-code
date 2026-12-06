@@ -26,21 +26,21 @@ def bksp():
 
 
 # Part 1
-def bfs1(dv, level, nums, buttons):
+def level_order_traversal1(dv, level, nums, buttons):
     if level > 3:
         return
     nums.add(dv)
     for button in buttons:
-        bfs1(button(dv), level + 1, nums, buttons)
+        level_order_traversal1(button(dv), level + 1, nums, buttons)
 
 
 # Part 2
-def bfs2(dv, nums, buttons):
+def level_order_traversal2(dv, nums, buttons):
     if len(str(dv)) > 4 or dv in nums:
         return
     nums.add(dv)
     for button in buttons:
-        bfs2(button(dv), nums, buttons)
+        level_order_traversal2(button(dv), nums, buttons)
 
 
 sys.setrecursionlimit(5000)
@@ -65,9 +65,9 @@ for b in buttons_raw.split():
 
 
 nums = set()
-bfs1(0, 0, nums, buttons)
+level_order_traversal1(0, 0, nums, buttons)
 print("Part 1:", sum(nums))
 
 nums = set()
-bfs2(0, nums, buttons)
+level_order_traversal2(0, nums, buttons)
 print("Part 2:", sum(nums))
