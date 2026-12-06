@@ -35,12 +35,12 @@ def bfs1(dv, level, nums, buttons):
 
 
 # Part 2
-def bfs2(dv, level, nums, buttons):
+def bfs2(dv, nums, buttons):
     if len(str(dv)) > 4 or dv in nums:
         return
     nums.add(dv)
     for button in buttons:
-        bfs2(button(dv), level + 1, nums, buttons)
+        bfs2(button(dv), nums, buttons)
 
 
 sys.setrecursionlimit(5000)
@@ -69,5 +69,5 @@ bfs1(0, 0, nums, buttons)
 print("Part 1:", sum(nums))
 
 nums = set()
-bfs2(0, 0, nums, buttons)
+bfs2(0, nums, buttons)
 print("Part 2:", sum(nums))
