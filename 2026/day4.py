@@ -1,3 +1,6 @@
+# https://adventofcode.com/2026/day/4
+# Completed part 1 on my own
+# Completed part 2 with a small hint about columns
 def overlay(a, b):
     for i in range(len(a)):
         if i == len(b):
@@ -29,18 +32,6 @@ def get_minimum_intructions(barcodes):
     return total
 
 
-barcodes_raw = """
-rgbrgbrgbr
-?rv
-o??v???y
-??bg?v??
-??b?????
-???
-"""
-barcodes = barcodes_raw.strip().split("\n")
-
-# Part 1
+barcodes = open("day4.txt", "r").read().strip().split("\n")
 print("Part 1:", get_minimum_intructions(barcodes))
-
-# Part 2
 print("Part 2:", get_minimum_intructions(["".join(barcodes)]))

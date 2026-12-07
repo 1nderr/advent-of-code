@@ -1,3 +1,5 @@
+# https://adventofcode.com/2026/day/5
+# Completed both parts on my own
 import sys
 
 
@@ -25,7 +27,6 @@ def bksp():
     return lambda dv: dv // 10
 
 
-# Part 1
 def level_order_traversal1(dv, level, nums, buttons):
     if level > 3:
         return
@@ -34,7 +35,6 @@ def level_order_traversal1(dv, level, nums, buttons):
         level_order_traversal1(button(dv), level + 1, nums, buttons)
 
 
-# Part 2
 def level_order_traversal2(dv, nums, buttons):
     if len(str(dv)) > 4 or dv in nums:
         return
@@ -45,9 +45,8 @@ def level_order_traversal2(dv, nums, buttons):
 
 sys.setrecursionlimit(5000)
 
-buttons_raw = "[1->9] [*7] [oct] [0->9] [3] [bksp] [*9] [/2] [6]"
 buttons = []
-for b in buttons_raw.split():
+for b in open("day5.txt", "r").read().split():
     b = b.strip("[").strip("]")
     if "->" in b:
         nums = b.split("->")

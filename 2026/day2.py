@@ -1,7 +1,8 @@
+# https://adventofcode.com/2026/day/2
+# Completed both parts on my own
 from collections import Counter
 
 
-# Part 1
 def calculate_distance(instructions):
     waypoints = "roygbv"
     dist = 0
@@ -18,7 +19,6 @@ def calculate_distance(instructions):
     return dist
 
 
-# Part 2
 def rearrange_for_longest_distance(instructions):
     counter = Counter(instructions)
     return (
@@ -31,7 +31,11 @@ def rearrange_for_longest_distance(instructions):
     )
 
 
-instructions = "rybryb"
+instructions = open("day2.txt", "r").read().strip()
+
+dist = calculate_distance(instructions)
+print("Part 1:", dist)
+
 instructions = rearrange_for_longest_distance(instructions)
 dist = calculate_distance(instructions)
-print(dist)
+print("Part 2:", dist)

@@ -1,5 +1,6 @@
-# Part 1 - no diagonals
-def count_squares_1(grid):
+# https://adventofcode.com/2026/day/3
+# Completed both parts on my own
+def count_straight_squares(grid):
     total = 0
     n = len(grid)
 
@@ -20,8 +21,7 @@ def count_squares_1(grid):
     return total
 
 
-# Part 2 - with diagonals
-def count_squares_2(grid):
+def count_all_squares(grid):
     total = 0
     n = len(grid)
 
@@ -58,13 +58,6 @@ def count_squares_2(grid):
     return total
 
 
-grid_raw = """
-#####
-#####
-#####
-#####
-#####
-"""
-grid = grid_raw.strip().split("\n")
-print("Part 1:", count_squares_1(grid))
-print("Part 2:", count_squares_2(grid))
+grid = open("day3.txt", "r").read().strip().split("\n")
+print("Part 1:", count_straight_squares(grid))
+print("Part 2:", count_all_squares(grid))
