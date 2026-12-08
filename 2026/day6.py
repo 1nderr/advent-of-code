@@ -1,5 +1,7 @@
 # https://adventofcode.com/2026/day/6
 # Completed part 1 on my own
+# Completed part 2 after a couple hints about finding the relative distances.
+# I also technically didn't solve it with code lol
 from math import sqrt
 
 
