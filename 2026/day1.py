@@ -6,8 +6,12 @@ from math import prod
 ids_raw = open("day1.txt", "r").read().strip()
 ids = [int(id) for id in ids_raw.split("\n")]
 
-counter = Counter(ids)
-common = counter.most_common()
+# Count up the occurrences of every id. Sort the ids
+# by their counts. The three most common ids will be
+# at the front and the three least common ids will be
+# at the back. Multiplying the elements in each group
+# will yield the products we are looking for.
+common = Counter().most_common()
 
 top_three = [n[0] for n in common[:3]]
 print("Part 1:", prod(top_three))
