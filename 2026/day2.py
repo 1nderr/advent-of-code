@@ -2,18 +2,19 @@
 # Completed both parts on my own
 from collections import Counter
 
+COLORS = "roygbv"
+
 
 def calculate_distance(instructions):
-    waypoints = "roygbv"
     dist = 0
     cur = 0
 
     for instr in instructions:
-        end = waypoints.index(instr)
+        end = COLORS.index(instr)
         if cur < end:
             dist += end - cur
         else:
-            dist += 5 - cur + end + 1
+            dist += 6 - cur + end
         cur = end
 
     return dist
@@ -21,14 +22,8 @@ def calculate_distance(instructions):
 
 def rearrange_for_longest_distance(instructions):
     counter = Counter(instructions)
-    return (
-        "r" * counter["r"]
-        + "v" * counter["v"]
-        + "b" * counter["b"]
-        + "g" * counter["g"]
-        + "y" * counter["y"]
-        + "o" * counter["o"]
-    )
+    colors_by_distance = COLORS[0] + str(COLORS[:0:-1])  # rvbgyo
+    return "".join([color * counter[color] for color in colors_by_distance])
 
 
 instructions = open("day2.txt", "r").read().strip()
