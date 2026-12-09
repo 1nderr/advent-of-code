@@ -1,24 +1,41 @@
 # https://adventofcode.com/2026/day/9
+# Completed part 1 on my own
+
+from itertools import product
 
 type GridPoint = tuple[int, int]
 type Grid = dict[GridPoint, str]
 
-TOP_CONNECTORS = ["F", "7", "|"]
-BOT_CONNECTORS = ["J", "L", "|"]
-LEFT_CONNECTORS = ["F", "L", "-"]
-RIGHT_CONNECTORS = ["J", "7", "-"]
+DIRECTIONS = [(0, -1), (0, 1), (1, 0), (-1, 0)]
+
+TILES_BY_DIRECTION = {
+    (0, -1): ["|", "7", "F"],
+    (0, 1): ["|", "L", "J"],
+    (-1, 0): ["-", "L", "F"],
+    (1, 0): ["-", "7", "J"],
+}
+
+CONNECTION_MATRIX = {
+    (0, -1): {(0, 1): "|", (1, 0): "L", (-1, 0): "J"},
+    (0, 1): {(0, -1): "|", (1, 0): "F", (-1, 0): "7"},
+    (1, 0): {(0, -1): "L", (0, 1): "F", (-1, 0): "-"},
+    (-1, 0): {(0, 1): "7", (0, -1): "J", (1, 0): "-"},
+}
+
+BASE_VALUES = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, ".": 0, "#": 0}
 
 
-def parse_grid(ignore="") -> tuple[Grid, tuple[int, int]]:
+def parse_grid() -> tuple[Grid, tuple[int, int], int]:
     grid_raw = open("./inputs/day9.txt", "r").read().strip().split("\n")
     grid: Grid = {}
     x, y = 0, 0
+    broken = 0
     for y, line in enumerate(grid_raw):
         for x, char in enumerate(line):
-            if char in ignore:
-                continue
+            if char == "#":
+                broken += 1
             grid[x, y] = char
-    return grid, (x + 1, y + 1)
+    return grid, (x + 1, y + 1), broken
 
 
 def print_grid(grid: Grid, dimensions: tuple[int, int]):
@@ -33,93 +50,47 @@ def add_points(a: GridPoint, b: GridPoint) -> GridPoint:
     return a[0] + b[0], a[1] + b[1]
 
 
-def check_point(n: GridPoint, grid: Grid, connectors: list[str]) -> bool:
-    if n not in grid or grid[n] == "#":
-        return False
-    if grid[n] in connectors + ["."]:
-        return True
-
-    return False
+def is_point_open(n: GridPoint, grid: Grid, connectors: list[str]) -> bool:
+    return n in grid and grid[n] != "#" and grid[n] in connectors + ["."]
 
 
-def repair_point(p: GridPoint, grid: Grid) -> bool:
-    if grid[p] != ".":
-        return False
+def get_open_directions(p: GridPoint) -> list[GridPoint]:
+    directions = []
 
-    top = add_points(p, (0, -1))
-    bot = add_points(p, (0, 1))
-    left = add_points(p, (-1, 0))
-    right = add_points(p, (1, 0))
+    for d in DIRECTIONS:
+        n = add_points(p, d)
+        if is_point_open(n, grid, TILES_BY_DIRECTION[d]):
+            directions.append(d)
 
-    is_top_free = check_point(top, grid, ["F", "7", "|"])
-    is_bot_free = check_point(bot, grid, ["J", "L", "|"])
-    is_left_free = check_point(left, grid, ["F", "L", "-"])
-    is_right_free = check_point(right, grid, ["J", "7", "-"])
-
-    candidates = []
-    if is_top_free and is_bot_free:
-        candidates.append("|")
-    if is_top_free and is_right_free:
-        candidates.append("L")
-    if is_top_free and is_left_free:
-        candidates.append("J")
-    if is_bot_free and is_right_free:
-        candidates.append("F")
-    if is_bot_free and is_left_free:
-        candidates.append("7")
-    if is_left_free and is_right_free:
-        candidates.append("-")
-
-    if len(candidates) == 0:
-        return False
-
-    elif len(candidates) == 1:
-        grid[p] = candidates[0]
-        return True
-
-    for candidate in candidates:
-        if candidate == "F" and (grid[bot] == "." or grid[right] == "."):
-            continue
-        if candidate == "7" and (grid[bot] == "." or grid[left] == "."):
-            continue
-        if candidate == "-" and (grid[left] == "." or grid[right] == "."):
-            continue
-        if candidate == "L" and (grid[top] == "." or grid[right] == "."):
-            continue
-        if candidate == "J" and (grid[top] == "." or grid[left] == "."):
-            continue
-        if candidate == "|" and (grid[top] == "." or grid[bot] == "."):
-            continue
-        grid[p] = candidate
-        return True
-
-    return False
+    return directions
 
 
 def repair_grid(grid: Grid) -> None:
-    deduced = 1
-
-    while deduced != 0:
-        deduced = 0
+    gridHasUpdates = True
+    while gridHasUpdates:
+        gridHasUpdates = False
         for p in grid:
-            if not repair_point(p, grid):
+            if grid[p] != ".":
                 continue
-            deduced += 1
+
+            directions = get_open_directions(p)
+            if len(directions) == 2:
+                grid[p] = CONNECTION_MATRIX[directions[0]][directions[1]]
+                gridHasUpdates = True
+                continue
+
+            for d1, d2 in product(directions, repeat=2):
+                n1, n2 = add_points(p, d1), add_points(p, d2)
+                if d1 == d2 or grid[n1] == "." or grid[n2] == ".":
+                    continue
+                grid[p] = CONNECTION_MATRIX[d1][d2]
+                gridHasUpdates = True
 
 
 def calculate_print_time(grid) -> int:
-    time = 0
-    base_values = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, ".": 0, "#": 0}
-
-    for p in grid:
-        base_value = base_values[grid[p]]
-        position_factor = 1 + (p[0] * 1000) + p[1]
-        time += base_value * position_factor
-
-    return time
+    return sum(BASE_VALUES[grid[p]] * (1 + p[0] * 1000 + p[1]) for p in grid)
 
 
-grid, dimensions = parse_grid()
+grid, dimensions, broken = parse_grid()
 repair_grid(grid)
-time = calculate_print_time(grid)
-print("Part 1:", time)
+print("Part 1:", calculate_print_time(grid))
