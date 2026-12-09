@@ -60,6 +60,6 @@ def get_minimum_repeatable_pattern(barcode):
     return len(barcode)
 
 
-barcodes = open("day4.txt", "r").read().strip().split("\n")
+barcodes = open("./inputs/day4.txt", "r").read().strip().split("\n")
 print("Part 1:", sum([get_minimum_repeatable_pattern(barcode) for barcode in barcodes]))
 print("Part 2:", get_minimum_repeatable_pattern("".join(barcodes)))

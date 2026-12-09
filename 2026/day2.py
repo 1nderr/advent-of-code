@@ -63,7 +63,7 @@ def rearrange_for_longest_distance(instructions):
     return "".join([color * counter[color] for color in colors_by_distance])
 
 
-instructions = open("day2.txt", "r").read().strip()
+instructions = open("./inputs/day2.txt", "r").read().strip()
 
 distance = calculate_distance(instructions)
 print("Part 1:", distance)

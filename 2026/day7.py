@@ -20,7 +20,7 @@ def parse_directions():
     directions = []
     locations = {}
 
-    for direction in open("day7.txt", "r").read().strip().split("\n"):
+    for direction in open("./inputs/day7.txt", "r").read().strip().split("\n"):
         parts = direction.split()
 
         if "at" in parts:
@@ -108,7 +108,7 @@ def get_z3_var_names(var):
 
 
 def parse_formulas():
-    for direction in open("day7.txt", "r").read().strip().split("\n"):
+    for direction in open("./inputs/day7.txt", "r").read().strip().split("\n"):
         parts = direction.split()
         x, y = get_z3_var_names(parts[0])
 

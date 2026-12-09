@@ -30,7 +30,7 @@ from math import sqrt
 def parse_lights():
     lights = {}
 
-    for light in open("day6.txt", "r").read().strip().split("\n"):
+    for light in open("./inputs/day6.txt", "r").read().strip().split("\n"):
         light_split = light.split("-")
         id = int(light_split[0])
         connections = [int(n) for n in light_split[1].split(",")]

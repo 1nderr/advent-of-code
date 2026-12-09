@@ -49,7 +49,7 @@ def bksp():
 
 def build_buttons():
     buttons = []
-    for b in open("day5.txt", "r").read().split():
+    for b in open("./inputs/day5.txt", "r").read().split():
         b = b.strip("[").strip("]")
         if "->" in b:
             nums = b.split("->")

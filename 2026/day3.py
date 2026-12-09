@@ -28,7 +28,7 @@ def subtract_points(a: GridPoint, b: GridPoint) -> GridPoint:
 
 
 def parse_grid(ignore="") -> Grid:
-    grid_raw = open("day3.txt", "r").read().strip().split("\n")
+    grid_raw = open("./inputs/day3.txt", "r").read().strip().split("\n")
     grid: Grid = {}
     for y, line in enumerate(grid_raw):
         for x, char in enumerate(line):

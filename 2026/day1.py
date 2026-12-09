@@ -10,7 +10,7 @@
 from collections import Counter
 from math import prod
 
-ids_raw = open("day1.txt", "r").read().strip()
+ids_raw = open("./inputs/day1.txt", "r").read().strip()
 ids = [int(id) for id in ids_raw.split("\n")]
 
 common = Counter().most_common()

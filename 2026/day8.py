@@ -27,7 +27,7 @@
 
 
 def parse_parameters() -> tuple[str, int, int]:
-    parameters = open("day8.txt", "r").read().strip().split("\n")
+    parameters = open("./inputs/day8.txt", "r").read().strip().split("\n")
     seed = parameters[0].split(":")[-1].strip()
     start = int(parameters[1].split(":")[-1].strip())
     length = int(parameters[2].split(":")[-1].strip())
