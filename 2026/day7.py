@@ -4,6 +4,18 @@
 # in Python. Needed to look at someone else's solution.
 
 # ======== DFS Method ========
+# Each direction is a variable computed by a formula. So the directions are essentially
+# a set of linear equations where we can go through and solve for each variable. This
+# uses a DFS based approach where for each direction: we solve for the variable's location
+# by solving for the other variables in the equation. Since we are given a few of the locations
+# to start with, we can easily recurse through all the formulas and compute the locations
+# as we go. This works for part 1 because the SHOVEL is computed by a set of equations that
+# can be solved just by going down the list. This method doesn't work for part 2 because
+# part 2 requires us to find the location of X, which cannot be solved for in a single
+# pass of the DFS method. Theres also a whole slew of dead-ends, loops, and other annoyances
+# that make the DFS approach very annoying to use.
+
+
 def parse_directions():
     directions = []
     locations = {}
@@ -66,16 +78,6 @@ def find_location(letter, directions, locations):
         return locations[letter]
 
 
-# Each direction is a variable computed by a formula. So the directions are essentially
-# a set of linear equations where we can go through and solve for each variable. This
-# uses a DFS based approach where for each direction: we solve for the variable's location
-# by solving for the other variables in the equation. Since we are given a few of the locations
-# to start with, we can easily recurse through all the formulas and compute the locations
-# as we go. This works for part 1 because the SHOVEL is computed by a set of equations that
-# can be solved just by going down the list. This method doesn't work for part 2 because
-# part 2 requires us to find the location of X, which cannot be solved for in a single
-# pass of the DFS method. Theres also a whole slew of dead-ends, loops, and other annoyances
-# that make the DFS approach very annoying to use.
 def solve_locations(directions, locations):
     for direction in directions:
         letter = direction[0]
@@ -92,20 +94,19 @@ print(f"Part 1 (DFS): {shovel[0]},{shovel[1]}")
 
 
 # ======== Z3 Method ========
-from z3 import Real, Solver
+# This time, instead of using DFS to solve for whatever variable, we can
+# use the z3 library to solve it for us. This library is a systems of
+# equations solver. So you build up your equations, and then the solver
+# will solve for every variable. Then at the end, you just print out the
+# values for the variables you need.
 
-solver = Solver()
+from z3 import Real, Solver
 
 
 def get_z3_var_names(var):
     return Real(f"{var}_x"), Real(f"{var}_y")
 
 
-# This time, instead of using DFS to solve for whatever variable, we can
-# use the z3 library to solve it for us. This library is a systems of
-# equations solver. So you build up your equations, and then the solver
-# will solve for every variable. Then at the end, you just print out the
-# values for the variables you need.
 def parse_formulas():
     for direction in open("day7.txt", "r").read().strip().split("\n"):
         parts = direction.split()
@@ -126,8 +127,8 @@ def parse_formulas():
             solver.add(x == int(coords[0]) + ax, y == int(coords[1]) + ay)
 
 
+solver = Solver()
 parse_formulas()
-
 solver.check()
 model = solver.model()
 

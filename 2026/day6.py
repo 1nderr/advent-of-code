@@ -2,6 +2,28 @@
 # Completed part 1 on my own
 # Completed part 2 after a couple hints about finding the relative distances.
 # I also technically didn't solve it with code lol
+#
+# To find the center point of a grid, you can loop through all
+# the points and do a BFS outwards from each point, tracking
+# the path you took to the edge. You return the path to the edge
+# and then check if the length of it is equal to the radius of
+# the grid. If so, then you have found the center of the grid.
+#
+# I used a modified version of BFS where instead of the
+# queue tracking nodes, it tracks paths. This lets you
+# build the path as you do the search. This allows us to
+# find the distance of a node from the edge to then calculate
+# if that node is at the center.
+#
+# For the next part, we have to take the light ids 1, 2, and 3
+# and their given coordinates to find the coordinates for id
+# 2026. I honestly didn't know how to do any of the fancy
+# rotations, flips, and transposes to narrow it down. I just
+# found the distance of 2026 to 1, 2, and 3 and then generated a
+# list of coordinates that satisfied those manhattan distance
+# formulas. Then I just tried one candidate until the website
+# said that I was correct. Not proud of this but it worked!
+
 from math import sqrt
 
 
@@ -27,11 +49,6 @@ def parse_lights():
     return lights
 
 
-# To find the center point of a grid, you can loop through all
-# the points and do a BFS outwards from each point, tracking
-# the path you took to the edge. You return the path to the edge
-# and then check if the length of it is equal to the radius of
-# the grid. If so, then you have found the center of the grid.
 def find_center(lights):
     radius = int(sqrt(len(lights)) // 2) + 1
     for id in lights:
@@ -42,14 +59,6 @@ def find_center(lights):
             return id
 
 
-# For the next part, we have to take the light ids 1, 2, and 3
-# and their given coordinates to find the coordinates for id
-# 2026. I honestly didn't know how to do any of the fancy
-# rotations, flips, and transposes to narrow it down. I just
-# found the distance of 2026 to 1, 2, and 3 and then generated a
-# list of coordinates that satisfied those manhattan distance
-# formulas. Then I just tried one candidate until the website
-# said that I was correct. Not proud of this but it worked!
 def find_candidates(id, lights):
     p1 = (47, 30)
     p2 = (29, 59)
@@ -69,11 +78,6 @@ def find_candidates(id, lights):
     return points
 
 
-# This is a modified version of BFS where instead of the
-# queue tracking nodes, it tracks paths. This lets you
-# build the path as you do the search. This allows us to
-# find the distance of a node from the edge to then calculate
-# if that node is at the center.
 def bfs(id, lights, other=None):
     visited = []
     queue = [[id]]

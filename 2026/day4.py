@@ -1,18 +1,7 @@
 # https://adventofcode.com/2026/day/4
 # Completed part 1 on my own
 # Completed part 2 with a small hint about columns
-def overlay(a, b):
-    for i in range(len(a)):
-        if i == len(b):
-            break
-        if a[i] == "?":
-            a[i] = b[i]
-        elif b[i] != "?" and a[i] != b[i]:
-            return []
-
-    return a
-
-
+#
 # For this problem, we are trying to find the smallest repeatable
 # pattern that can recreate the barcode. If we want to verify
 # that a pattern of length 3 would work, then we can split
@@ -41,6 +30,20 @@ def overlay(a, b):
 #
 # In part 2, we combine all of the barcodes into a single mega-barcode
 # and then find the minimum pattern of the mega-barcode.
+
+
+def overlay(a, b):
+    for i in range(len(a)):
+        if i == len(b):
+            break
+        if a[i] == "?":
+            a[i] = b[i]
+        elif b[i] != "?" and a[i] != b[i]:
+            return []
+
+    return a
+
+
 def get_minimum_repeatable_pattern(barcode):
     for length in range(1, len(barcode) + 1):
         pattern = list(barcode[:length])

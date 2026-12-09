@@ -1,5 +1,20 @@
 # https://adventofcode.com/2026/day/3
 # Completed both parts on my own
+#
+# Take the top-left (p1) and top-right (p2) of the potential square.
+# Since we are looking for a square, we can use dx to calculate how
+# far down the bottom-left (p3) and bottom-right (p4) points will be.
+# So take dx, add it to p1's and p2's y-coordinates and then check if
+# p3 and p4 exist on the grid. If so, there is a square.
+#
+# For diagonal squares its the same concept, except the square is
+# rotated clockwise. So this means that p2 can be below p1, meaning
+# we need to apply the rotation of the top side to the bottom side.
+# Adding dx to the p1's and p2's y-coordinates as before still yields
+# the correct y-coordinates for p3 and p4. We also need to add -dy to
+# p1's and p2's x-coordinates to shift the bottom side towards the left,
+# to account for the clockwise rotation.
+
 type GridPoint = tuple[int, int]
 type Grid = dict[GridPoint, str]
 
@@ -23,19 +38,6 @@ def parse_grid(ignore="") -> Grid:
     return grid
 
 
-# Take the top-left (p1) and top-right (p2) of the potential square.
-# Since we are looking for a square, we can use dx to calculate how
-# far down the bottom-left (p3) and bottom-right (p4) points will be.
-# So take dx, add it to p1's and p2's y-coordinates and then check if
-# p3 and p4 exist on the grid. If so, there is a square.
-#
-# For diagonal squares its the same concept, except the square is
-# rotated clockwise. So this means that p2 can be below p1, meaning
-# we need to apply the rotation of the top side to the bottom side.
-# Adding dx to the p1's and p2's y-coordinates as before still yields
-# the correct y-coordinates for p3 and p4. We also need to add -dy to
-# p1's and p2's x-coordinates to shift the bottom side towards the left,
-# to account for the clockwise rotation.
 def count_squares(grid: Grid, include_diagonals=False) -> int:
     total = 0
     for p1 in grid:

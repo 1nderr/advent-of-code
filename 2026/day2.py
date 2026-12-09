@@ -1,10 +1,6 @@
 # https://adventofcode.com/2026/day/2
 # Completed both parts on my own
-from collections import Counter
-
-COLORS = "roygbv"
-
-
+#
 # You can find the distance to the next position in the sequence
 # by treating "roygbv" as a running track. If your current position
 # is behind the destination, then the distance is just how far it
@@ -31,6 +27,21 @@ COLORS = "roygbv"
 # One edge case to keep in mind comes from the rules of the problem. If
 # the destination is equal to the current position, you have to do a
 # full loop to the destination. You do not stay in place.
+#
+# To rearrange the instructions to always yield the longest distance,
+# you can sort the instructions by how far away they are from the start
+# of the track. We always start on "r". According to the rules, if the
+# destination is equal to your current position, then you do a full loop.
+# This means that we must sort all of the "r" instructions first because
+# that will have us travel the furthest if we start at "r". After this,
+# we can sort the rest of the colors in reverse order. So the sorting is
+# always "rvbgyo".
+
+from collections import Counter
+
+COLORS = "roygbv"
+
+
 def calculate_distance(instructions):
     distance = 0
     current = 0
@@ -46,14 +57,6 @@ def calculate_distance(instructions):
     return distance
 
 
-# To rearrange the instructions to always yield the longest distance,
-# you can sort the instructions by how far away they are from the start
-# of the track. We always start on "r". According to the rules, if the
-# destination is equal to your current position, then you do a full loop.
-# This means that we must sort all of the "r" instructions first because
-# that will have us travel the furthest if we start at "r". After this,
-# we can sort the rest of the colors in reverse order. So the sorting is
-# always "rvbgyo".
 def rearrange_for_longest_distance(instructions):
     counter = Counter(instructions)
     colors_by_distance = COLORS[0] + str(COLORS[:0:-1])
