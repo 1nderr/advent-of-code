@@ -3,7 +3,7 @@
 from itertools import product
 from sys import setrecursionlimit
 
-setrecursionlimit(9999)  # lmao
+setrecursionlimit(25000)  # lmao
 
 type GridPoint = tuple[int, int]
 type Grid = dict[GridPoint, str]
@@ -55,7 +55,7 @@ def is_point_open(n: GridPoint, grid: Grid, connectors: list[str]) -> bool:
     return n in grid and grid[n] != "#" and grid[n] in connectors + ["."]
 
 
-def get_open_directions(p: GridPoint) -> list[GridPoint]:
+def get_open_directions(p: GridPoint, grid: Grid) -> list[GridPoint]:
     directions = []
 
     for d in DIRECTIONS:
@@ -78,7 +78,7 @@ def partial_repair(grid: Grid) -> None:
             if grid[p] != ".":
                 continue
 
-            directions = get_open_directions(p)
+            directions = get_open_directions(p, grid)
             if len(directions) == 2:
                 grid[p] = CONNECTION_MATRIX[directions[0]][directions[1]]
                 gridHasUpdates = True
@@ -101,16 +101,50 @@ def full_repair(
         return False
 
     ov = grid[p]
-    directions = get_open_directions(p)
+    directions = get_open_directions(p, grid)
 
     for d in directions:
         n = add_points(p, d)
+
         if d == (-direction[0], -direction[1]):
             continue
 
         if ov == ".":
             candidate = CONNECTION_MATRIX[-direction[0], -direction[1]][d]
             grid[p] = candidate
+            t = add_points(p, (0, -1))
+            b = add_points(p, (0, 1))
+            l = add_points(p, (-1, 0))
+            r = add_points(p, (1, 0))
+            if (
+                t in grid
+                and t not in visited
+                and grid[t] != "#"
+                and len(get_open_directions(t, grid)) < 2
+            ):
+                continue
+            if (
+                b in grid
+                and b not in visited
+                and grid[b] != "#"
+                and len(get_open_directions(b, grid)) < 2
+            ):
+                continue
+            if (
+                l in grid
+                and l not in visited
+                and grid[l] != "#"
+                and len(get_open_directions(l, grid)) < 2
+            ):
+                continue
+            if (
+                r in grid
+                and r not in visited
+                and grid[r] != "#"
+                and len(get_open_directions(r, grid)) < 2
+            ):
+                continue
+            partial_repair(grid)
 
         v = grid[p]
         if v not in TILES_BY_DIRECTION[(-d[0], -d[1])] or not full_repair(
@@ -119,7 +153,6 @@ def full_repair(
             continue
 
         return True
-
     grid[p] = ov
     return False
 
@@ -128,5 +161,5 @@ grid, dimensions, broken = parse_grid()
 partial_repair(grid)
 print("Part 1:", calculate_print_time(grid))
 
-full_repair((0, 0), grid, set(), (0, -1))
+full_repair((0, 0), grid, set(), (-1, 0))
 print("Part 2:", calculate_print_time(grid))
