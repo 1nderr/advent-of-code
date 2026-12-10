@@ -1,7 +1,9 @@
 # https://adventofcode.com/2026/day/9
 # Completed part 1 on my own
-
 from itertools import product
+from sys import setrecursionlimit
+
+setrecursionlimit(9999)  # lmao
 
 type GridPoint = tuple[int, int]
 type Grid = dict[GridPoint, str]
@@ -28,8 +30,7 @@ BASE_VALUES = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, ".": 0, "#": 0}
 def parse_grid() -> tuple[Grid, tuple[int, int], int]:
     grid_raw = open("./inputs/day9.txt", "r").read().strip().split("\n")
     grid: Grid = {}
-    x, y = 0, 0
-    broken = 0
+    x, y, broken = 0, 0, 0
     for y, line in enumerate(grid_raw):
         for x, char in enumerate(line):
             if char == "#":
@@ -65,7 +66,11 @@ def get_open_directions(p: GridPoint) -> list[GridPoint]:
     return directions
 
 
-def repair_grid(grid: Grid) -> None:
+def calculate_print_time(grid) -> int:
+    return sum(BASE_VALUES[grid[p]] * (1 + p[0] * 1000 + p[1]) for p in grid)
+
+
+def partial_repair(grid: Grid) -> None:
     gridHasUpdates = True
     while gridHasUpdates:
         gridHasUpdates = False
@@ -87,10 +92,41 @@ def repair_grid(grid: Grid) -> None:
                 gridHasUpdates = True
 
 
-def calculate_print_time(grid) -> int:
-    return sum(BASE_VALUES[grid[p]] * (1 + p[0] * 1000 + p[1]) for p in grid)
+def full_repair(
+    p: GridPoint, grid: Grid, visited: set[GridPoint], direction: GridPoint
+) -> bool:
+    if len(visited) == (dimensions[0] * dimensions[1]) - broken:
+        return True
+    if p in visited:
+        return False
+
+    ov = grid[p]
+    directions = get_open_directions(p)
+
+    for d in directions:
+        n = add_points(p, d)
+        if d == (-direction[0], -direction[1]):
+            continue
+
+        if ov == ".":
+            candidate = CONNECTION_MATRIX[-direction[0], -direction[1]][d]
+            grid[p] = candidate
+
+        v = grid[p]
+        if v not in TILES_BY_DIRECTION[(-d[0], -d[1])] or not full_repair(
+            n, grid, visited.union({p}), d
+        ):
+            continue
+
+        return True
+
+    grid[p] = ov
+    return False
 
 
 grid, dimensions, broken = parse_grid()
-repair_grid(grid)
+partial_repair(grid)
 print("Part 1:", calculate_print_time(grid))
+
+full_repair((0, 0), grid, set(), (0, -1))
+print("Part 2:", calculate_print_time(grid))
