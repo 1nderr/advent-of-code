@@ -15,16 +15,8 @@
 # p1's and p2's x-coordinates to shift the bottom side towards the left,
 # to account for the clockwise rotation.
 
-type GridPoint = tuple[int, int]
-type Grid = dict[GridPoint, str]
 
-
-def add_points(a: GridPoint, b: GridPoint) -> GridPoint:
-    return a[0] + b[0], a[1] + b[1]
-
-
-def subtract_points(a: GridPoint, b: GridPoint) -> GridPoint:
-    return a[0] - b[0], a[1] - b[1]
+from utils.grid import Grid, add_points, subtract_points
 
 
 def parse_grid(ignore="") -> Grid:

@@ -1,4 +1,4 @@
-from day11_interpreter.tokens import Token, TokenType
+from utils.tokens import Token, TokenType
 
 
 class Scanner:

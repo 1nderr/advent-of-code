@@ -3,10 +3,10 @@
 from itertools import product
 from sys import setrecursionlimit
 
+from utils.grid import Grid, GridPoint, add_points
+
 setrecursionlimit(25000)  # lmao
 
-type GridPoint = tuple[int, int]
-type Grid = dict[GridPoint, str]
 
 DIRECTIONS = [(0, -1), (0, 1), (1, 0), (-1, 0)]
 
@@ -45,10 +45,6 @@ def print_grid(grid: Grid, dimensions: tuple[int, int]):
             print(grid[p])
             continue
         print(grid[p], end=" ")
-
-
-def add_points(a: GridPoint, b: GridPoint) -> GridPoint:
-    return a[0] + b[0], a[1] + b[1]
 
 
 def is_point_open(n: GridPoint, grid: Grid, connectors: list[str]) -> bool:

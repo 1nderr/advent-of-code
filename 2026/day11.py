@@ -1,6 +1,8 @@
-from day11_interpreter.interpreter import Interpreter
-from day11_interpreter.parser import Parser
-from day11_interpreter.scanner import Scanner
+# https://adventofcode.com/2026/day/11
+# Completed part 1 on my own
+from utils.interpreter import Interpreter
+from utils.parser import Parser
+from utils.scanner import Scanner
 
 source = open("./inputs/day11.txt", "r").read()
 

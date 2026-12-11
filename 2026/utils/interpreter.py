@@ -1,4 +1,4 @@
-from day11_interpreter.expr import (
+from utils.expr import (
     AssignmentExpr,
     BinaryExpr,
     Expr,
@@ -8,7 +8,7 @@ from day11_interpreter.expr import (
     UnaryExpr,
     VariableExpr,
 )
-from day11_interpreter.tokens import TokenType
+from utils.tokens import TokenType
 
 
 class Interpreter(ExprVisitor):

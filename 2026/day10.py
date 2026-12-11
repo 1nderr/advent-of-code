@@ -1,17 +1,14 @@
-# https://adventofcode.com/2026/day/3
+# https://adventofcode.com/2026/day/10
+# Completed part 1 on my own
 
 from math import prod
 
-type GridPoint = tuple[int, int]
-type Grid = dict[GridPoint, str]
+from utils.grid import Grid, GridPoint, add_points
+
 type GridList = list[tuple[Grid, list[GridPoint]]]
 
 
 DIRECTIONS = [(0, -1), (0, 1), (1, 0), (-1, 0)]
-
-
-def add_points(a: GridPoint, b: GridPoint) -> GridPoint:
-    return a[0] + b[0], a[1] + b[1]
 
 
 def parse_grid() -> GridList:

@@ -3,7 +3,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any
 
-from day11_interpreter.tokens import Token
+from utils.tokens import Token
 
 
 class ExprVisitor(ABC):
