@@ -100,64 +100,52 @@ def full_repair(
     if p in visited:
         return False
 
-    ov = grid[p]
+    tile = grid[p]
     directions = get_open_directions(p, grid)
+    backwards = (-direction[0], -direction[1])
+    visited.add(p)
 
     for d in directions:
+        # We don't want to go back in the direction we came from
+        if d == backwards:
+            continue
+
         n = add_points(p, d)
 
-        if d == (-direction[0], -direction[1]):
+        # If we are at a . then we need to guess. So we pick the character that
+        # goes in the current direction and connects to the direction we came
+        # from. Otherwise, we don't take a guess
+        if tile == ".":
+            grid[p] = CONNECTION_MATRIX[backwards][d]
+
+            # After taking a guess, we need to check the neighbors of the guessed
+            # tile have not become dead-ends as a result.
+            skip = False
+            for d2 in DIRECTIONS:
+                n2 = add_points(p, d2)
+                is_dead_end = len(get_open_directions(n2, grid)) < 2
+                if n2 in grid and grid[n2] != "#" and is_dead_end:
+                    skip = True
+                    break
+            if skip:
+                grid[p] = tile
+                continue
+
+        # Checks if the current tile actually connects us to the direction we
+        # want to go in. Otherwise, we don't even attempt the walk
+        if grid[p] not in TILES_BY_DIRECTION[(-d[0], -d[1])]:
             continue
 
-        if ov == ".":
-            candidate = CONNECTION_MATRIX[-direction[0], -direction[1]][d]
-            grid[p] = candidate
-            t = add_points(p, (0, -1))
-            b = add_points(p, (0, 1))
-            l = add_points(p, (-1, 0))
-            r = add_points(p, (1, 0))
-            if (
-                t in grid
-                and t not in visited
-                and grid[t] != "#"
-                and len(get_open_directions(t, grid)) < 2
-            ):
-                continue
-            if (
-                b in grid
-                and b not in visited
-                and grid[b] != "#"
-                and len(get_open_directions(b, grid)) < 2
-            ):
-                continue
-            if (
-                l in grid
-                and l not in visited
-                and grid[l] != "#"
-                and len(get_open_directions(l, grid)) < 2
-            ):
-                continue
-            if (
-                r in grid
-                and r not in visited
-                and grid[r] != "#"
-                and len(get_open_directions(r, grid)) < 2
-            ):
-                continue
-            partial_repair(grid)
+        if full_repair(n, grid, visited, d):
+            return True
 
-        v = grid[p]
-        if v not in TILES_BY_DIRECTION[(-d[0], -d[1])] or not full_repair(
-            n, grid, visited.union({p}), d
-        ):
-            continue
-
-        return True
-    grid[p] = ov
+    visited.discard(p)
+    grid[p] = tile
     return False
 
 
 grid, dimensions, broken = parse_grid()
+
 partial_repair(grid)
 print("Part 1:", calculate_print_time(grid))
 
