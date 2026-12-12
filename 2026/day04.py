@@ -32,7 +32,7 @@
 # and then find the minimum pattern of the mega-barcode.
 
 
-def overlay(a, b):
+def overlay(a: list[str], b: list[str]) -> list[str]:
     for i in range(len(a)):
         if i == len(b):
             break
@@ -44,7 +44,7 @@ def overlay(a, b):
     return a
 
 
-def get_minimum_repeatable_pattern(barcode):
+def get_minimum_repeatable_pattern(barcode: str) -> int:
     for length in range(1, len(barcode) + 1):
         pattern = list(barcode[:length])
         start = length
@@ -60,6 +60,6 @@ def get_minimum_repeatable_pattern(barcode):
     return len(barcode)
 
 
-barcodes = open("./inputs/day4.txt", "r").read().strip().split("\n")
+barcodes = open("./inputs/day04.txt", "r").read().strip().split("\n")
 print("Part 1:", sum([get_minimum_repeatable_pattern(barcode) for barcode in barcodes]))
 print("Part 2:", get_minimum_repeatable_pattern("".join(barcodes)))

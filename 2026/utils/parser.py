@@ -1,34 +1,33 @@
 from utils.expr import (
+    AccExpr,
     AssignmentExpr,
     BinaryExpr,
     Expr,
     IfExpr,
     LiteralExpr,
     UnaryExpr,
-    VariableExpr,
 )
 from utils.tokens import Token, TokenType
 
 
 class Parser:
     tokens: list[Token] = []
-    current = 0
+    current: int = 0
 
     def __init__(self, tokens: list[Token]) -> None:
         self.tokens = tokens
 
     def parse(self) -> list[Expr]:
-        exprs = []
+        exprs: list[Expr] = []
         while not self.is_at_end():
             expr = self.assignment()
             self.advance()
-            if expr != None:
-                exprs.append(expr)
+            exprs.append(expr)
 
         return exprs
 
     def is_at_end(self) -> bool:
-        return self.peek().kind == TokenType.EOF
+        return self.peek().type == TokenType.EOF
 
     def peek(self) -> Token:
         return self.tokens[self.current]
@@ -45,12 +44,11 @@ class Parser:
         return False
 
     def check(self, t: TokenType) -> bool:
-        return False if self.is_at_end() else self.peek().kind == t
+        return False if self.is_at_end() else self.peek().type == t
 
-    def advance(self) -> Token:
+    def advance(self):
         if not self.is_at_end():
             self.current += 1
-        return self.peek_previous()
 
     def assignment(self) -> Expr:
         expr = self.ifexpr()
@@ -58,7 +56,7 @@ class Parser:
         if self.match([TokenType.EQUAL]):
             value = self.assignment()
 
-            if isinstance(expr, VariableExpr):
+            if isinstance(expr, AccExpr):
                 name = expr.name
                 return AssignmentExpr(name, value)
 
@@ -104,5 +102,5 @@ class Parser:
     def primary(self) -> Expr:
         if self.match([TokenType.NUMBER]):
             return LiteralExpr(self.peek_previous().literal)
-        self.match([TokenType.IDENTIFIER])
-        return VariableExpr(self.peek_previous())
+        _ = self.match([TokenType.ACC])
+        return AccExpr(self.peek_previous())

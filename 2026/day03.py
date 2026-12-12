@@ -19,18 +19,18 @@
 from utils.grid import Grid, add_points, subtract_points
 
 
-def parse_grid(ignore="") -> Grid:
-    grid_raw = open("./inputs/day3.txt", "r").read().strip().split("\n")
+def parse_grid() -> Grid:
+    grid_raw = open("./inputs/day03.txt", "r").read().strip().split("\n")
     grid: Grid = {}
     for y, line in enumerate(grid_raw):
         for x, char in enumerate(line):
-            if char in ignore:
+            if char == ".":
                 continue
             grid[x, y] = char
     return grid
 
 
-def count_squares(grid: Grid, include_diagonals=False) -> int:
+def count_squares(grid: Grid, include_diagonals: bool = False) -> int:
     total = 0
     for p1 in grid:
         for p2 in grid:
@@ -50,6 +50,6 @@ def count_squares(grid: Grid, include_diagonals=False) -> int:
     return total
 
 
-grid = parse_grid(ignore=".")
+grid = parse_grid()
 print("Part 1:", count_squares(grid))
 print("Part 2:", count_squares(grid, include_diagonals=True))

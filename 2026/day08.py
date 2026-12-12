@@ -27,14 +27,14 @@
 
 
 def parse_parameters() -> tuple[str, int, int]:
-    parameters = open("./inputs/day8.txt", "r").read().strip().split("\n")
+    parameters = open("./inputs/day08.txt", "r").read().strip().split("\n")
     seed = parameters[0].split(":")[-1].strip()
     start = int(parameters[1].split(":")[-1].strip())
     length = int(parameters[2].split(":")[-1].strip())
     return seed, start, length
 
 
-def find_step(index, seed_len) -> tuple[int, int]:
+def find_step(index: int, seed_len: int) -> tuple[int, int]:
     step, step_sum = 1, 0
     while step_sum < index:
         step_sum = seed_len + (step * (step + 1) // 2)
@@ -42,14 +42,14 @@ def find_step(index, seed_len) -> tuple[int, int]:
     return step - 1, step_sum
 
 
-def trace_index_to_seed(index, seed_len) -> int:
+def trace_index_to_seed(index: int, seed_len: int) -> int:
     while index > seed_len:
         step, step_sum = find_step(index, seed_len)
         index = step + (step_sum - index)
     return index
 
 
-def get_password(seed, start, length) -> str:
+def get_password(seed: str, start: int, length: int) -> str:
     password = ""
     for index in range(start, start + length):
         seed_index = trace_index_to_seed(index, len(seed))

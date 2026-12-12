@@ -26,11 +26,13 @@
 
 from math import sqrt
 
+type Lights = dict[int, list[int]]
 
-def parse_lights():
-    lights = {}
 
-    for light in open("./inputs/day6.txt", "r").read().strip().split("\n"):
+def parse_lights() -> Lights:
+    lights: Lights = {}
+
+    for light in open("./inputs/day06.txt", "r").read().strip().split("\n"):
         light_split = light.split("-")
         id = int(light_split[0])
         connections = [int(n) for n in light_split[1].split(",")]
@@ -49,7 +51,7 @@ def parse_lights():
     return lights
 
 
-def find_center(lights):
+def find_center(lights: Lights) -> int:
     radius = int(sqrt(len(lights)) // 2) + 1
     for id in lights:
         if len(lights[id]) < 4:
@@ -57,9 +59,10 @@ def find_center(lights):
 
         if len(bfs(id, lights)) == radius:
             return id
+    return 0
 
 
-def find_candidates(id, lights):
+def find_candidates(id: int, lights: Lights) -> list[tuple[int, int]]:
     p1 = (47, 30)
     p2 = (29, 59)
     p3 = (56, 35)
@@ -67,7 +70,7 @@ def find_candidates(id, lights):
     d2 = len(bfs(id, lights, 2))
     d3 = len(bfs(id, lights, 3))
 
-    points = []
+    points: list[tuple[int, int]] = []
     for x in range(min(p1[0], p2[0], p3[0]), max(p1[0], p2[0], p3[0])):
         for y in range(min(p1[1], p2[1], p3[1]), max(p1[1], p2[1], p3[1])):
             a = abs(p1[0] - x) + abs(p1[1] - y)
@@ -78,8 +81,8 @@ def find_candidates(id, lights):
     return points
 
 
-def bfs(id, lights, other=None):
-    visited = []
+def bfs(id: int, lights: Lights, other: int | None = None) -> list[int]:
+    visited: list[int] = []
     queue = [[id]]
 
     while queue:

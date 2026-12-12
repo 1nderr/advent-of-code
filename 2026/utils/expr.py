@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import override
 
 from utils.tokens import Token
 
@@ -9,10 +9,20 @@ from utils.tokens import Token
 class ExprVisitor(ABC):
     @abstractmethod
     def visit_binary_expr(self, expr: BinaryExpr) -> int: ...
+
+    @abstractmethod
     def visit_unary_expr(self, expr: UnaryExpr) -> int: ...
+
+    @abstractmethod
     def visit_literal_expr(self, expr: LiteralExpr) -> int: ...
-    def visit_variable_expr(self, expr: VariableExpr) -> int: ...
+
+    @abstractmethod
+    def visit_acc_expr(self, expr: AccExpr) -> int: ...
+
+    @abstractmethod
     def visit_assignment_expr(self, expr: AssignmentExpr) -> int: ...
+
+    @abstractmethod
     def visit_if_expr(self, expr: IfExpr) -> int: ...
 
 
@@ -32,9 +42,11 @@ class BinaryExpr(Expr):
         self.operator = operator
         self.right = right
 
+    @override
     def accept(self, visitor: ExprVisitor) -> int:
         return visitor.visit_binary_expr(self)
 
+    @override
     def __str__(self) -> str:
         return f"{self.left} {self.operator.lexeme} {self.right}"
 
@@ -48,9 +60,11 @@ class IfExpr(Expr):
         self.branch = branch
         self.condition = condition
 
+    @override
     def accept(self, visitor: ExprVisitor) -> int:
         return visitor.visit_if_expr(self)
 
+    @override
     def __str__(self) -> str:
         return f"{self.branch} if {self.condition}"
 
@@ -64,37 +78,43 @@ class UnaryExpr(Expr):
         self.operator = operator
         self.right = right
 
+    @override
     def accept(self, visitor: ExprVisitor) -> int:
         return visitor.visit_unary_expr(self)
 
+    @override
     def __str__(self) -> str:
         return f"{self.operator.lexeme}{self.right}"
 
 
 class LiteralExpr(Expr):
-    value: Any
+    value: object
 
-    def __init__(self, value: Any) -> None:
+    def __init__(self, value: object) -> None:
         super().__init__()
         self.value = value
 
+    @override
     def accept(self, visitor: ExprVisitor) -> int:
         return visitor.visit_literal_expr(self)
 
+    @override
     def __str__(self) -> str:
         return f"{self.value}"
 
 
-class VariableExpr(Expr):
+class AccExpr(Expr):
     name: Token
 
     def __init__(self, name: Token) -> None:
         super().__init__()
         self.name = name
 
+    @override
     def accept(self, visitor: ExprVisitor) -> int:
-        return visitor.visit_variable_expr(self)
+        return visitor.visit_acc_expr(self)
 
+    @override
     def __str__(self) -> str:
         return f"{self.name.lexeme}"
 
@@ -103,15 +123,15 @@ class AssignmentExpr(Expr):
     name: Token
     value: Expr
 
-    def __init__(
-        self, name: Token, value: Expr, condition: BinaryExpr | None = None
-    ) -> None:
+    def __init__(self, name: Token, value: Expr) -> None:
         super().__init__()
         self.name = name
         self.value = value
 
+    @override
     def accept(self, visitor: ExprVisitor) -> int:
         return visitor.visit_assignment_expr(self)
 
+    @override
     def __str__(self) -> str:
         return f"{self.name.lexeme} = {self.value}"

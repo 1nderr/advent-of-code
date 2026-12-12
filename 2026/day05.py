@@ -18,38 +18,41 @@
 # than 4, or that the current node already exists in the tree (the
 # node was already created by another set of buttons).
 
+from collections.abc import Callable
 from sys import setrecursionlimit
 
 setrecursionlimit(5000)  # lmao
 
+type Button = Callable[[int], int]
 
-def plain(a):
+
+def plain(a: int) -> Button:
     return lambda dv: int(f"{dv}{a}") if dv != 0 else a
 
 
-def star(a):
+def star(a: int) -> Button:
     return lambda dv: dv * a
 
 
-def slash(a):
+def slash(a: int) -> Button:
     return lambda dv: dv // a
 
 
-def arrow(a, b):
+def arrow(a: int, b: int) -> Button:
     return lambda dv: int(str(dv).replace(str(a), str(b)))
 
 
-def octal():
+def octal() -> Button:
     return lambda dv: int(oct(dv)[2:])
 
 
-def bksp():
+def bksp() -> Button:
     return lambda dv: dv // 10
 
 
-def build_buttons():
-    buttons = []
-    for b in open("./inputs/day5.txt", "r").read().split():
+def build_buttons() -> list[Button]:
+    buttons: list[Button] = []
+    for b in open("./inputs/day05.txt", "r").read().split():
         b = b.strip("[").strip("]")
         if "->" in b:
             nums = b.split("->")
@@ -67,7 +70,7 @@ def build_buttons():
     return buttons
 
 
-def dfs1(dv, level, nodes, buttons):
+def dfs1(dv: int, level: int, nodes: set[int], buttons: list[Button]):
     if level > 3:
         return
     nodes.add(dv)
@@ -75,7 +78,7 @@ def dfs1(dv, level, nodes, buttons):
         dfs1(button(dv), level + 1, nodes, buttons)
 
 
-def dfs2(dv, nodes, buttons):
+def dfs2(dv: int, nodes: set[int], buttons: list[Button]):
     if len(str(dv)) > 4 or dv in nodes:
         return
     nodes.add(dv)
@@ -85,10 +88,10 @@ def dfs2(dv, nodes, buttons):
 
 buttons = build_buttons()
 
-nodes = set()
+nodes = set[int]()
 dfs1(0, 0, nodes, buttons)
 print("Part 1:", sum(nodes))
 
-nodes = set()
+nodes = set[int]()
 dfs2(0, nodes, buttons)
 print("Part 2:", sum(nodes))

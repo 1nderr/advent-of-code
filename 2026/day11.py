@@ -13,4 +13,4 @@ parser = Parser(tokens)
 exprs = parser.parse()
 
 interpreter = Interpreter(2026)
-print("Part 1:", interpreter.interpret(exprs)["acc"])
+print("Part 1:", interpreter.interpret(exprs))

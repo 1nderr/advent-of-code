@@ -28,7 +28,7 @@ BASE_VALUES = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, ".": 0, "#": 0}
 
 
 def parse_grid() -> tuple[Grid, tuple[int, int], int]:
-    grid_raw = open("./inputs/day9.txt", "r").read().strip().split("\n")
+    grid_raw = open("./inputs/day09.txt", "r").read().strip().split("\n")
     grid: Grid = {}
     x, y, broken = 0, 0, 0
     for y, line in enumerate(grid_raw):
@@ -52,7 +52,7 @@ def is_point_open(n: GridPoint, grid: Grid, connectors: list[str]) -> bool:
 
 
 def get_open_directions(p: GridPoint, grid: Grid) -> list[GridPoint]:
-    directions = []
+    directions: list[GridPoint] = []
 
     for d in DIRECTIONS:
         n = add_points(p, d)
@@ -62,7 +62,7 @@ def get_open_directions(p: GridPoint, grid: Grid) -> list[GridPoint]:
     return directions
 
 
-def calculate_print_time(grid) -> int:
+def calculate_print_time(grid: Grid) -> int:
     return sum(BASE_VALUES[grid[p]] * (1 + p[0] * 1000 + p[1]) for p in grid)
 
 
@@ -145,5 +145,5 @@ grid, dimensions, broken = parse_grid()
 partial_repair(grid)
 print("Part 1:", calculate_print_time(grid))
 
-full_repair((0, 0), grid, set(), (-1, 0))
+_ = full_repair((0, 0), grid, set(), (-1, 0))
 print("Part 2:", calculate_print_time(grid))

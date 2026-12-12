@@ -2,19 +2,10 @@ from utils.tokens import Token, TokenType
 
 
 class Scanner:
-    source = ""
+    source: str = ""
     tokens: list[Token] = []
-    start = 0
-    current = 0
-
-    keywords = {
-        "=": TokenType.EQUAL,
-        "+": TokenType.PLUS,
-        "-": TokenType.MINUS,
-        "if": TokenType.IF,
-        ">": TokenType.GREATER_THAN,
-        "<": TokenType.LESS_THAN,
-    }
+    start: int = 0
+    current: int = 0
 
     def __init__(self, source: str) -> None:
         self.source = source
@@ -43,57 +34,42 @@ class Scanner:
                 self.add_token(TokenType.LESS_THAN)
             case "=":
                 self.add_token(TokenType.EQUAL)
-            case "if":
-                self.add_token(TokenType.IF)
             case " ":
                 pass
             case "\n":
                 self.add_token(TokenType.EOL)
+            case "a":
+                self.scan_acc()
+            case "i":
+                self.scan_if()
             case _:
-                if char.isdigit():
-                    self.scan_number()
-                elif char.isalpha():
-                    self.scan_identifier()
+                self.scan_number()
 
     def advance(self) -> str:
         char = self.source[self.current]
         self.current += 1
         return char
 
-    def add_token(self, kind: TokenType, literal=None) -> None:
+    def add_token(self, type: TokenType, literal: object = None) -> None:
         lexeme = self.source[self.start : self.current]
-        self.tokens.append(Token(kind, lexeme, literal))
+        self.tokens.append(Token(type, lexeme, literal))
 
     def peek(self) -> str:
         return "\0" if self.is_at_end() else self.source[self.current]
 
-    def peek_next(self) -> str:
-        return (
-            "\0"
-            if self.current + 1 >= len(self.source)
-            else self.source[self.current + 1]
-        )
+    def scan_acc(self) -> None:
+        while self.peek().isalpha():
+            _ = self.advance()
+        self.add_token(TokenType.ACC)
 
-    def scan_identifier(self) -> None:
-        while self.peek().isalnum():
-            self.advance()
-
-        identifier = self.source[self.start : self.current]
-        token_type = (
-            self.keywords[identifier]
-            if identifier in self.keywords
-            else TokenType.IDENTIFIER
-        )
-        self.add_token(token_type)
+    def scan_if(self) -> None:
+        while self.peek().isalpha():
+            _ = self.advance()
+        self.add_token(TokenType.IF)
 
     def scan_number(self) -> None:
         while self.peek().isdigit():
-            self.advance()
-
-        if self.peek() == "." and self.peek_next().isdigit():
-            self.advance()
-            while self.peek().isdigit():
-                self.advance()
+            _ = self.advance()
 
         num = int(self.source[self.start : self.current])
         self.add_token(TokenType.NUMBER, num)

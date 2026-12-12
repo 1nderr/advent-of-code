@@ -32,8 +32,8 @@ def parse_grid() -> GridList:
     return grids
 
 
-def bfs(robot, grid):
-    visited = []
+def bfs(robot: GridPoint, grid: Grid) -> list[GridPoint]:
+    visited: list[GridPoint] = []
     queue = [[robot]]
 
     while queue:

@@ -42,7 +42,7 @@ from collections import Counter
 COLORS = "roygbv"
 
 
-def calculate_distance(instructions):
+def calculate_distance(instructions: str) -> int:
     distance = 0
     current = 0
 
@@ -57,13 +57,13 @@ def calculate_distance(instructions):
     return distance
 
 
-def rearrange_for_longest_distance(instructions):
+def rearrange_for_longest_distance(instructions: str) -> str:
     counter = Counter(instructions)
-    colors_by_distance = COLORS[0] + str(COLORS[:0:-1])
+    colors_by_distance = COLORS[0] + COLORS[:0:-1]
     return "".join([color * counter[color] for color in colors_by_distance])
 
 
-instructions = open("./inputs/day2.txt", "r").read().strip()
+instructions = open("./inputs/day02.txt", "r").read().strip()
 
 distance = calculate_distance(instructions)
 print("Part 1:", distance)

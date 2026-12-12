@@ -24,142 +24,137 @@
 # the equations and be left solved systems of equations. I basically turned the method from
 # this video into code: https://www.youtube.com/watch?v=T2Gtt8WygiU
 
+from dataclasses import dataclass
 
-def parse_directions():
-    matrix_x = []
-    matrix_y = []
+type Matrix = list[Equation]
 
-    for direction in open("./inputs/day7.txt", "r").read().strip().split("\n"):
+
+@dataclass
+class Equation:
+    terms: dict[str, float]
+    constant: float
+
+    def __mul__(self, value: object) -> Equation:
+        if isinstance(value, (int, float)):
+            return Equation(
+                {term: coeff * value for term, coeff in self.terms.items()},
+                self.constant * value,
+            )
+        return NotImplemented
+
+    def __rmul__(self, value: object) -> Equation:
+        return self.__mul__(value)
+
+    def __truediv__(self, value: object) -> Equation:
+        if isinstance(value, (int, float)):
+            return Equation(
+                {term: coeff / value for term, coeff in self.terms.items()},
+                self.constant / value,
+            )
+        return NotImplemented
+
+    # TODO: __sub__
+    # TODO: __eliminate__
+
+
+def parse_directions() -> tuple[Matrix, Matrix]:
+    matrix_x: Matrix = []
+    matrix_y: Matrix = []
+
+    for direction in open("./inputs/day07.txt", "r").read().strip().split("\n"):
         parts = direction.split()
         term = parts[0]
 
         if "at" in parts:
             coords = parts[-1].split(",")
-            matrix_x.append([[term, 1.0], float(coords[0])])
-            matrix_y.append([[term, 1.0], float(coords[1])])
+            matrix_x.append(Equation({term: 1.0}, float(coords[0])))
+            matrix_y.append(Equation({term: 1.0}, float(coords[1])))
 
         if "between" in parts:
-            matrix_x.append([[term, 2.0], [parts[3], -1.0], [parts[5], -1], 0.0])
-            matrix_y.append([[term, 2.0], [parts[3], -1.0], [parts[5], -1], 0.0])
+            matrix_x.append(Equation({term: 2.0, parts[3]: -1.0, parts[5]: -1.0}, 0.0))
+            matrix_y.append(Equation({term: 2.0, parts[3]: -1.0, parts[5]: -1.0}, 0.0))
 
         if "from" in parts:
             offset = parts[2].split(",")
-            matrix_x.append([[term, 1.0], [parts[-1], -1.0], float(offset[0])])
-            matrix_y.append([[term, 1.0], [parts[-1], -1.0], float(offset[1])])
+            matrix_x.append(Equation({term: 1.0, parts[-1]: -1.0}, float(offset[0])))
+            matrix_y.append(Equation({term: 1.0, parts[-1]: -1.0}, float(offset[1])))
 
     return matrix_x, matrix_y
 
 
-def subtract_pivot(x, y, matrix):
-    pivot_equation = matrix[x]
-    pivot = pivot_equation[y]
-    constant = pivot_equation[-1]
-    eliminated = False
+def subtract_pivot(pivot_equation: Equation, pivot: str, matrix: Matrix):
+    pivot_coeff = pivot_equation.terms[pivot]
 
-    for i, equation in enumerate(matrix):
+    for equation in matrix:
         if equation is pivot_equation:
             continue
 
-        updated = False
+        is_equation_updated = False
         scale = 1
 
-        for j, term in enumerate(equation):
-            if isinstance(term, float):
-                if updated:
-                    matrix[i][j] -= scale * constant
-                break
-
-            if term[0] != pivot[0]:
+        for term, coeff in equation.terms.items():
+            if term != pivot:
                 continue
 
-            if not updated:
-                scale = term[1] / pivot[1]
+            scale = scale if is_equation_updated else coeff / pivot_coeff
+            equation.terms[term] -= scale * pivot_coeff
+            is_equation_updated = True
 
-            term[1] -= scale * pivot[1]
-            updated = True
-
-        eq = equation.copy()
-        for term in eq:
-            if isinstance(term, float):
-                continue
-            if term[1] != 0:
-                continue
-            index = find_term_in_equation(term, equation)
-            if index != -1:
-                del equation[index]
-
-        if updated:
-            for p in pivot_equation:
-                if isinstance(p, float) or p[0] == pivot[0]:
-                    continue
-
-                index = find_term_in_equation(p, equation)
-                if index == -1:
-                    equation.insert(0, [p[0], -1 * scale * p[1]])
-                else:
-                    equation[index][1] -= scale * p[1]
-            eliminated = True
-    return eliminated
-
-
-def scale_equation(scale, x, matrix):
-    equation = matrix[x]
-    for i, term in enumerate(equation):
-        if isinstance(term, float):
-            equation[i] *= scale
-            continue
-        equation[i][1] *= scale
-
-
-def find_term_in_equation(term, equation):
-    if isinstance(term, float):
-        return -1
-
-    for i, t in enumerate(equation):
-        if isinstance(t, float):
+        if not is_equation_updated:
             continue
 
-        if t[0] == term[0]:
-            return i
-    return -1
+        equation.constant -= scale * pivot_equation.constant
 
-
-def find_term_in_matrix(name, matrix):
-    for equation in matrix:
-        for term in equation:
-            if isinstance(term, float):
+        for term, coeff in pivot_equation.terms.items():
+            if term == pivot:
                 continue
-            if name == term[0]:
-                return (name, equation[-1])
-    return ("NOT FOUND", 0)
+
+            if term not in equation.terms:
+                equation.terms[term] = -1 * scale * coeff
+            else:
+                equation.terms[term] -= scale * coeff
+
+        for term, coeff in equation.terms.copy().items():
+            if coeff == 0:
+                del equation.terms[term]
 
 
-shovel = []
-x = []
-
-for matrix in parse_directions():
-    variables = []
+def eliminate(matrix: Matrix) -> None:
+    variables: list[str] = []
     for equation in matrix:
-        for term in equation:
-            if not isinstance(term, float) and term[0] not in variables:
-                variables.append(term[0])
+        for term in equation.terms:
+            if term not in variables:
+                variables.append(term)
 
-    used = set()
+    used = set[int]()
     for var in variables:
         for i, equation in enumerate(matrix):
-            if id(equation) in used:
-                continue
-            y = find_term_in_equation([var], equation)
-            if y == -1 or abs(equation[y][1]) == 0:
+            if (
+                id(equation) in used
+                or var not in equation.terms
+                or equation.terms[var] == 0
+            ):
                 continue
 
-            used.add(id(equation))
-            scale_equation(1 / equation[y][1], i, matrix)  # pivot coefficient becomes 1
-            subtract_pivot(i, y, matrix)
-            break
+            matrix[i] /= equation.terms[var]
+            subtract_pivot(matrix[i], var, matrix)
+            used.add(id(matrix[i]))
 
-    shovel.append(find_term_in_matrix("SHOVEL", matrix)[1])
-    x.append(find_term_in_matrix("X", matrix)[1])
+
+def find_term_in_matrix(name: str, matrix: Matrix) -> float:
+    for equation in matrix:
+        if name in equation.terms and len(equation.terms) == 1:
+            return equation.constant
+    return 0.0
+
+
+shovel: list[float] = []
+x: list[float] = []
+
+for matrix in parse_directions():
+    eliminate(matrix)
+    shovel.append(find_term_in_matrix("SHOVEL", matrix))
+    x.append(find_term_in_matrix("X", matrix))
 
 print("Part 1:", f"{int(shovel[0])},{int(shovel[1])}")
 print("Part 2:", f"{int(x[0])},{int(x[1])}")

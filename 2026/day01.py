@@ -10,10 +10,10 @@
 from collections import Counter
 from math import prod
 
-ids_raw = open("./inputs/day1.txt", "r").read().strip()
+ids_raw = open("./inputs/day01.txt", "r").read().strip()
 ids = [int(id) for id in ids_raw.split("\n")]
 
-common = Counter().most_common()
+common = Counter[int]().most_common()
 
 top_three = [n[0] for n in common[:3]]
 print("Part 1:", prod(top_three))

@@ -1,7 +1,9 @@
 from enum import Enum
+from typing import override
 
 
 class TokenType(Enum):
+    ACC = 0
     IDENTIFIER = 1
     EQUAL = 2
     PLUS = 3
@@ -15,15 +17,15 @@ class TokenType(Enum):
 
 
 class Token:
-    kind: TokenType = TokenType.EOF
-    lexeme = ""
-    literal = None
-    line = -1
+    type: TokenType = TokenType.EOF
+    lexeme: str = ""
+    literal: object = None
 
-    def __init__(self, kind: TokenType, lexeme: str, literal: object):
-        self.kind = kind
+    def __init__(self, type: TokenType, lexeme: str, literal: object):
+        self.type = type
         self.lexeme = lexeme
         self.literal = literal
 
+    @override
     def __str__(self) -> str:
-        return f"{self.kind} {self.lexeme.strip()} {self.literal}"
+        return f"{self.type} {self.lexeme.strip()} {self.literal}"
