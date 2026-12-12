@@ -1,7 +1,8 @@
 # https://adventofcode.com/2026/day/7
-# Completed part 1 on my own
-# Completed part 2 by researching z3 and how to solve a system of linear equations
-# in Python. Needed to look at someone else's solution.
+# Completed part 1 on my own originally using DFS.
+# Completed part 2 by learning how to solve a system of linear equations in Python.
+# I removed my DFS implementation and I was able to get 80% of a system solver going
+# but I needed to look at examples for some smaller details someone else's solution.
 
 # ======== DFS Method ========
 # Each direction is a variable computed by a formula. So the directions are essentially
@@ -15,125 +16,150 @@
 # pass of the DFS method. Theres also a whole slew of dead-ends, loops, and other annoyances
 # that make the DFS approach very annoying to use.
 
+# ======== System of Equations Method ========
+# So you build up your equations with the variables on the left side and the constant on
+# the right side. Then you implement Gaussian Elimination. This is done by iterating over
+# all of the variables, picking a pivot, and then subtracting the pivot equation from all
+# of the equations. Do this enough times, and you will eliminate coefficients from some of
+# the equations and be left solved systems of equations. I basically turned the method from
+# this video into code: https://www.youtube.com/watch?v=T2Gtt8WygiU
+
 
 def parse_directions():
-    directions = []
-    locations = {}
+    matrix_x = []
+    matrix_y = []
 
     for direction in open("./inputs/day7.txt", "r").read().strip().split("\n"):
         parts = direction.split()
+        term = parts[0]
 
         if "at" in parts:
             coords = parts[-1].split(",")
-            locations[parts[0]] = (int(coords[0]), int(coords[1]))
+            matrix_x.append([[term, 1.0], float(coords[0])])
+            matrix_y.append([[term, 1.0], float(coords[1])])
 
-        elif "between" in parts:
-            directions.append((parts[0], "between", parts[3], parts[5]))
+        if "between" in parts:
+            matrix_x.append([[term, 2.0], [parts[3], -1.0], [parts[5], -1], 0.0])
+            matrix_y.append([[term, 2.0], [parts[3], -1.0], [parts[5], -1], 0.0])
 
-        else:
-            coords = parts[2].split(",")
-            directions.append(
-                (parts[0], "from", int(coords[0]), int(coords[1]), parts[-1])
-            )
+        if "from" in parts:
+            offset = parts[2].split(",")
+            matrix_x.append([[term, 1.0], [parts[-1], -1.0], float(offset[0])])
+            matrix_y.append([[term, 1.0], [parts[-1], -1.0], float(offset[1])])
 
-    return directions, locations
-
-
-def get_direction(letter, directions):
-    for d in directions:
-        if d[0] == letter:
-            return d
-    return None
+    return matrix_x, matrix_y
 
 
-def calculate_from(coords, dx, dy):
-    return (coords[0] + dx, coords[1] + dy)
+def subtract_pivot(x, y, matrix):
+    pivot_equation = matrix[x]
+    pivot = pivot_equation[y]
+    constant = pivot_equation[-1]
+    eliminated = False
 
-
-def calculate_between(coords1, coords2):
-    return (int((coords1[0] + coords2[0]) / 2), int((coords1[1] + coords2[1]) / 2))
-
-
-def find_location(letter, directions, locations):
-    if letter in locations:
-        return locations[letter]
-
-    direction = get_direction(letter, directions)
-    if not direction:
-        return None
-    kind = direction[1]
-
-    if kind == "between":
-        coords1 = find_location(direction[-2], directions, locations)
-        coords2 = find_location(direction[-1], directions, locations)
-        if not coords1 or not coords2:
-            return None
-        locations[letter] = calculate_between(coords1, coords2)
-        return locations[letter]
-    else:
-        coords = find_location(direction[-1], directions, locations)
-        if not coords:
-            return None
-        locations[letter] = calculate_from(coords, direction[2], direction[3])
-        return locations[letter]
-
-
-def solve_locations(directions, locations):
-    for direction in directions:
-        letter = direction[0]
-        if letter in locations:
+    for i, equation in enumerate(matrix):
+        if equation is pivot_equation:
             continue
 
-        locations[letter] = find_location(letter, directions, locations)
+        updated = False
+        scale = 1
+
+        for j, term in enumerate(equation):
+            if isinstance(term, float):
+                if updated:
+                    matrix[i][j] -= scale * constant
+                break
+
+            if term[0] != pivot[0]:
+                continue
+
+            if not updated:
+                scale = term[1] / pivot[1]
+
+            term[1] -= scale * pivot[1]
+            updated = True
+
+        eq = equation.copy()
+        for term in eq:
+            if isinstance(term, float):
+                continue
+            if term[1] != 0:
+                continue
+            index = find_term_in_equation(term, equation)
+            if index != -1:
+                del equation[index]
+
+        if updated:
+            for p in pivot_equation:
+                if isinstance(p, float) or p[0] == pivot[0]:
+                    continue
+
+                index = find_term_in_equation(p, equation)
+                if index == -1:
+                    equation.insert(0, [p[0], -1 * scale * p[1]])
+                else:
+                    equation[index][1] -= scale * p[1]
+            eliminated = True
+    return eliminated
 
 
-directions, locations = parse_directions()
-solve_locations(directions, locations)
-shovel = locations["SHOVEL"]
-print(f"Part 1 (DFS): {shovel[0]},{shovel[1]}")
+def scale_equation(scale, x, matrix):
+    equation = matrix[x]
+    for i, term in enumerate(equation):
+        if isinstance(term, float):
+            equation[i] *= scale
+            continue
+        equation[i][1] *= scale
 
 
-# ======== Z3 Method ========
-# This time, instead of using DFS to solve for whatever variable, we can
-# use the z3 library to solve it for us. This library is a systems of
-# equations solver. So you build up your equations, and then the solver
-# will solve for every variable. Then at the end, you just print out the
-# values for the variables you need.
+def find_term_in_equation(term, equation):
+    if isinstance(term, float):
+        return -1
 
-from z3 import Real, Solver
+    for i, t in enumerate(equation):
+        if isinstance(t, float):
+            continue
 
-
-def get_z3_var_names(var):
-    return Real(f"{var}_x"), Real(f"{var}_y")
-
-
-def parse_formulas():
-    for direction in open("./inputs/day7.txt", "r").read().strip().split("\n"):
-        parts = direction.split()
-        x, y = get_z3_var_names(parts[0])
-
-        if "at" in parts:
-            coords = parts[3].split(",")
-            solver.add(x == int(coords[0]), y == int(coords[1]))
-
-        elif "between" in parts:
-            ax, ay = get_z3_var_names(parts[3])
-            bx, by = get_z3_var_names(parts[5])
-            solver.add(2 * x == ax + bx, 2 * y == ay + by)
-
-        else:
-            coords = parts[2].split(",")
-            ax, ay = get_z3_var_names(parts[4])
-            solver.add(x == int(coords[0]) + ax, y == int(coords[1]) + ay)
+        if t[0] == term[0]:
+            return i
+    return -1
 
 
-solver = Solver()
-parse_formulas()
-solver.check()
-model = solver.model()
+def find_term_in_matrix(name, matrix):
+    for equation in matrix:
+        for term in equation:
+            if isinstance(term, float):
+                continue
+            if name == term[0]:
+                return (name, equation[-1])
+    return ("NOT FOUND", 0)
 
-shovel = get_z3_var_names("SHOVEL")
-x = get_z3_var_names("X")
 
-print("Part 1  (Z3):", f"{model[shovel[0]]},{model[shovel[1]]}")
-print("Part 2  (Z3):", f"{model[x[0]]},{model[x[1]]}")
+shovel = []
+x = []
+
+for matrix in parse_directions():
+    variables = []
+    for equation in matrix:
+        for term in equation:
+            if not isinstance(term, float) and term[0] not in variables:
+                variables.append(term[0])
+
+    used = set()
+    for var in variables:
+        for i, equation in enumerate(matrix):
+            if id(equation) in used:
+                continue
+            y = find_term_in_equation([var], equation)
+            if y == -1 or abs(equation[y][1]) == 0:
+                continue
+
+            used.add(id(equation))
+            scale_equation(1 / equation[y][1], i, matrix)  # pivot coefficient becomes 1
+            subtract_pivot(i, y, matrix)
+            break
+
+    shovel.append(find_term_in_matrix("SHOVEL", matrix)[1])
+    x.append(find_term_in_matrix("X", matrix)[1])
+
+print("Part 1:", f"{int(shovel[0])},{int(shovel[1])}")
+print("Part 2:", f"{int(x[0])},{int(x[1])}")
