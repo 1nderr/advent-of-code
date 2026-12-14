@@ -22,39 +22,10 @@
 # all of the variables, picking a pivot, and then subtracting the pivot equation from all
 # of the equations. Do this enough times, and you will eliminate coefficients from some of
 # the equations and be left solved systems of equations. I basically turned the method from
-# this video into code: https://www.youtube.com/watch?v=T2Gtt8WygiU
+# this video into code: https://www.youtube.com/watch?v=T2Gtt8WygiU. I made a helper class
+# for Equations in utils/matrix.py
 
-from dataclasses import dataclass
-
-type Matrix = list[Equation]
-
-
-@dataclass
-class Equation:
-    terms: dict[str, float]
-    constant: float
-
-    def __mul__(self, value: object) -> Equation:
-        if isinstance(value, (int, float)):
-            return Equation(
-                {term: coeff * value for term, coeff in self.terms.items()},
-                self.constant * value,
-            )
-        return NotImplemented
-
-    def __rmul__(self, value: object) -> Equation:
-        return self.__mul__(value)
-
-    def __truediv__(self, value: object) -> Equation:
-        if isinstance(value, (int, float)):
-            return Equation(
-                {term: coeff / value for term, coeff in self.terms.items()},
-                self.constant / value,
-            )
-        return NotImplemented
-
-    # TODO: __sub__
-    # TODO: __eliminate__
+from utils.matrix import Equation, Matrix
 
 
 def parse_directions() -> tuple[Matrix, Matrix]:
@@ -82,69 +53,29 @@ def parse_directions() -> tuple[Matrix, Matrix]:
     return matrix_x, matrix_y
 
 
-def subtract_pivot(pivot_equation: Equation, pivot: str, matrix: Matrix):
-    pivot_coeff = pivot_equation.terms[pivot]
-
-    for equation in matrix:
-        if equation is pivot_equation:
-            continue
-
-        is_equation_updated = False
-        scale = 1
-
-        for term, coeff in equation.terms.items():
-            if term != pivot:
-                continue
-
-            scale = scale if is_equation_updated else coeff / pivot_coeff
-            equation.terms[term] -= scale * pivot_coeff
-            is_equation_updated = True
-
-        if not is_equation_updated:
-            continue
-
-        equation.constant -= scale * pivot_equation.constant
-
-        for term, coeff in pivot_equation.terms.items():
-            if term == pivot:
-                continue
-
-            if term not in equation.terms:
-                equation.terms[term] = -1 * scale * coeff
-            else:
-                equation.terms[term] -= scale * coeff
-
-        for term, coeff in equation.terms.copy().items():
-            if coeff == 0:
-                del equation.terms[term]
-
-
 def eliminate(matrix: Matrix) -> None:
     variables: list[str] = []
-    for equation in matrix:
-        for term in equation.terms:
+    for pivot_equation in matrix:
+        for term in pivot_equation.terms:
             if term not in variables:
                 variables.append(term)
 
     used = set[int]()
-    for var in variables:
-        for i, equation in enumerate(matrix):
-            if (
-                id(equation) in used
-                or var not in equation.terms
-                or equation.terms[var] == 0
-            ):
+    for pivot in variables:
+        for i, pivot_equation in enumerate(matrix):
+            if i in used or pivot not in pivot_equation.terms:
                 continue
 
-            matrix[i] /= equation.terms[var]
-            subtract_pivot(matrix[i], var, matrix)
-            used.add(id(matrix[i]))
+            for j, equation in enumerate(matrix):
+                matrix[j] = equation.eliminate(pivot, pivot_equation)
+
+            used.add(i)
 
 
 def find_term_in_matrix(name: str, matrix: Matrix) -> float:
     for equation in matrix:
         if name in equation.terms and len(equation.terms) == 1:
-            return equation.constant
+            return equation.constant / equation.terms[name]
     return 0.0
 
 
