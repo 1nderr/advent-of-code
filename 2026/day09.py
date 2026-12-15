@@ -1,5 +1,40 @@
 # https://adventofcode.com/2026/day/9
 # Completed part 1 on my own
+# Completed part 2 on my own but its incredibly slow
+#
+# For part 1, we are taking the grid and doing a partial repair. This means
+# that we are filling in as much of the grid as we can without guessing. We
+# can figure out what a tile is supposed to be by looking at its neighbors.
+# If a tile has two neighbors that are not "#" or ".", then we can deduce
+# the value of the tile by figuring out which value would connect it to its
+# neighbors. So for example, if the upper neighbor is "|" and the bottom
+# neighbor is also "|", then we know that the tile must also be "|". You
+# continue to make these deductions on the grid until you cannot make anymore.
+# One special case is when a tile only has one connectable neighbor but is
+# on the edge of the grid or next to a "#". In such a case, we can still make
+# a deduction. So for example, if a tile had a left neighbor "-", but was
+# blocked from connecting to the top and the right, then the value of the tile
+# must be "7".
+#
+# The code starts by taking a tile, then finds the neighbors it can connect
+# to, and then uses the above process to figure out the tile's value. It
+# updates the tile in place and continues looping until no changes can be
+# made to the grid. Then it computes the cost of the grid as described by
+# the problem statement.
+#
+# For part 2, we now know that the grid must complete a full loop. To solve
+# this part, I thought about how I solve sodoku puzzles by guessing. Using the
+# partially repaired grid, we can use a guess and backtrack technique to fill
+# in the rest of the grid. We can do this by going to each "." tile and taking
+# a guess as to what its value is. We update the grid and then we continue to
+# the next tile. We do this recursively, until we have found the start of the
+# grid. This means that we have completed a full loop of the grid and it has
+# been filled out correctly. This is incredibly slow because you are essentially
+# having to look at every state of the grid until there is one with a full loop.
+# One thing that makes this faster is to check if a guess has created any dead
+# ends or cycles. I implemented the former, but not the latter.
+
+
 from itertools import product
 from sys import setrecursionlimit
 
